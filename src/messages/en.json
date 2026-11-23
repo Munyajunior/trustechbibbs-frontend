@@ -1825,5 +1825,119 @@
     "revokeConfirm": "Revoke “{name}”? The screen will stop showing codes immediately.",
     "revokedNotice": "The screen was revoked.",
     "noAccess": "You do not have access to entrance screens."
+  },
+  "lecturer": {
+    "meta": {
+      "title": "Lecturer portal",
+      "description": "Sign in on campus, see your sessions, timetable and contracts."
+    },
+    "access": {
+      "title": "Lecturer access only",
+      "body": "Sign in with a lecturer account to open the lecturer portal.",
+      "signIn": "Sign in"
+    },
+    "nav": {
+      "label": "Lecturer portal",
+      "home": "Today",
+      "sessions": "My sessions",
+      "timetable": "Timetable",
+      "contracts": "Contracts",
+      "staffWorkspace": "Staff workspace",
+      "portal": "My lecturer portal"
+    },
+    "common": {
+      "retry": "Retry",
+      "loading": "Loading…"
+    },
+    "home": {
+      "title": "Today",
+      "codeLabel": "Code shown at the campus entrance",
+      "codeHint": "Enter the 6-digit code on the entrance screen, or scan its QR code.",
+      "codeInvalid": "Enter the 6-digit code shown at the entrance.",
+      "signIn": "Sign in",
+      "signOut": "Sign out",
+      "working": "Please wait…",
+      "statusIn": "You are signed in for today.",
+      "statusOut": "You are not signed in.",
+      "signedInOk": "Signed in at {time} on {campus}.",
+      "signedOutOk": "Signed out at {time} on {campus}.",
+      "loadError": "We could not load your day. Please try again.",
+      "lecturesTitle": "Today's lectures",
+      "noLectures": "You have no lectures scheduled today.",
+      "room": "Room {code} ({name})",
+      "roomName": "Room {name}",
+      "noRoom": "Room to be announced",
+      "types": {
+        "CM": "CM",
+        "TD": "TD",
+        "TP": "TP"
+      },
+      "actionError": "The request could not be completed. Please try again."
+    },
+    "sessions": {
+      "title": "My sessions",
+      "month": "Month",
+      "loadError": "We could not load your sessions. Please try again.",
+      "empty": "No teaching sessions in this month.",
+      "hours": "{hours} h claimed",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {page} of {total}",
+      "status": {
+        "PENDING": "Pending",
+        "APPROVED": "Approved",
+        "ADJUSTED": "Adjusted",
+        "REJECTED": "Rejected"
+      },
+      "flags": {
+        "LATE": "Late",
+        "EARLY_LEAVE": "Left early",
+        "NO_SIGN_OUT": "No sign-out",
+        "HOD_ADDED": "Added by head of department",
+        "UNSCHEDULED": "Unscheduled"
+      },
+      "types": {
+        "CM": "CM",
+        "TD": "TD",
+        "TP": "TP"
+      }
+    },
+    "timetable": {
+      "title": "My timetable",
+      "intro": "Your weekly teaching schedule for the current term.",
+      "loadError": "We could not load your timetable. Please try again.",
+      "empty": "You have no scheduled classes this term."
+    },
+    "contracts": {
+      "title": "My contracts",
+      "intro": "Your teaching contracts. These are read-only; contact the department head for changes.",
+      "loadError": "We could not load your contracts. Please try again.",
+      "empty": "You have no contracts yet.",
+      "contractNumber": "Contract {number}",
+      "signedOn": "Signed on {date}",
+      "notSigned": "Not signed yet",
+      "status": {
+        "DRAFT": "Draft",
+        "ACTIVE": "Active",
+        "CLOSED": "Closed",
+        "VOIDED": "Voided"
+      },
+      "basis": {
+        "PER_HOUR": "Paid per hour",
+        "PER_COURSE": "Paid per course"
+      },
+      "payment": {
+        "ON_COMPLETION": "Paid on completion",
+        "MONTHLY_INSTALMENTS": "Monthly instalments"
+      },
+      "rateCm": "CM: {amount} per hour",
+      "rateTd": "TD: {amount} per hour",
+      "rateTp": "TP: {amount} per hour",
+      "lines": "Sections",
+      "noLines": "No sections on this contract.",
+      "plannedHours": "{hours} planned hours",
+      "courseAmount": "Course amount: {amount}",
+      "completed": "Completed"
+    }
   }
 }

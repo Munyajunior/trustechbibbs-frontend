@@ -210,3 +210,8 @@ export function closeContract(id: string, token: string, locale: Locale) {
 export function voidContract(id: string, reason: string, token: string, locale: Locale) {
   return apiRequest<ContractDetail>(`/hr/contracts/${id}/void`, send("POST", token, locale, { reason }));
 }
+
+/** The signed-in lecturer's own contracts with their lines (read-only). */
+export function listMyContracts(token: string, locale: Locale) {
+  return apiRequest<ContractDetail[]>("/hr/me/contracts", options(token, locale));
+}

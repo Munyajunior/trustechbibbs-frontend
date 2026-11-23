@@ -14,7 +14,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { logoutSession } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type { Locale } from "@/lib/api/types";
-import { hasStaffWorkspaceRole } from "@/lib/staff-roles";
+import { homePathForRoles } from "@/lib/staff-roles";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -44,11 +44,7 @@ export function Header({ labels }: { labels: HeaderLabels }) {
   const clearSession = useAuthStore((state) => state.clearSession);
   const accountHref = !token || !user
     ? "/login"
-    : user.roles.includes("student")
-      ? "/student"
-      : hasStaffWorkspaceRole(user.roles)
-        ? "/staff"
-        : "/admissions/status";
+    : homePathForRoles(user.roles);
   const accountLabel = token && user ? tc("myAccount") : tc("signIn");
 
   async function handleSignOut() {

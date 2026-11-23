@@ -9,3 +9,14 @@ export const STAFF_WORKSPACE_ROLES: readonly string[] = [
 
 export const hasStaffWorkspaceRole = (roles: readonly string[]) =>
   roles.some((role) => STAFF_WORKSPACE_ROLES.includes(role));
+
+/** The lecturer portal admits the `lecturer` role (also held by staff who teach). */
+export const hasLecturerPortalRole = (roles: readonly string[]) => roles.includes("lecturer");
+
+/** Where an account lands after signing in (and what the header's account link opens). */
+export function homePathForRoles(roles: readonly string[]): string {
+  if (roles.includes("student")) return "/student";
+  if (hasStaffWorkspaceRole(roles)) return "/staff";
+  if (hasLecturerPortalRole(roles)) return "/lecturer";
+  return "/admissions/status";
+}

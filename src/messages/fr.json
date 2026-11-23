@@ -1825,5 +1825,119 @@
     "revokeConfirm": "Révoquer « {name} » ? L’écran cessera immédiatement d’afficher des codes.",
     "revokedNotice": "L’écran a été révoqué.",
     "noAccess": "Vous n’avez pas accès aux écrans d’entrée."
+  },
+  "lecturer": {
+    "meta": {
+      "title": "Espace enseignant",
+      "description": "Signalez votre présence sur le campus, consultez vos séances, votre emploi du temps et vos contrats."
+    },
+    "access": {
+      "title": "Réservé aux enseignants",
+      "body": "Connectez-vous avec un compte enseignant pour ouvrir l'espace enseignant.",
+      "signIn": "Se connecter"
+    },
+    "nav": {
+      "label": "Espace enseignant",
+      "home": "Aujourd'hui",
+      "sessions": "Mes séances",
+      "timetable": "Emploi du temps",
+      "contracts": "Contrats",
+      "staffWorkspace": "Espace du personnel",
+      "portal": "Mon espace enseignant"
+    },
+    "common": {
+      "retry": "Réessayer",
+      "loading": "Chargement…"
+    },
+    "home": {
+      "title": "Aujourd'hui",
+      "codeLabel": "Code affiché à l'entrée du campus",
+      "codeHint": "Saisissez le code à 6 chiffres de l'écran d'entrée, ou scannez son code QR.",
+      "codeInvalid": "Saisissez le code à 6 chiffres affiché à l'entrée.",
+      "signIn": "Signer l'arrivée",
+      "signOut": "Signer le départ",
+      "working": "Veuillez patienter…",
+      "statusIn": "Vous êtes signé(e) présent(e) aujourd'hui.",
+      "statusOut": "Vous n'êtes pas signé(e) présent(e).",
+      "signedInOk": "Arrivée signée à {time} sur {campus}.",
+      "signedOutOk": "Départ signé à {time} sur {campus}.",
+      "loadError": "Nous n'avons pas pu charger votre journée. Veuillez réessayer.",
+      "lecturesTitle": "Cours du jour",
+      "noLectures": "Aucun cours n'est prévu aujourd'hui.",
+      "room": "Salle {code} ({name})",
+      "roomName": "Salle {name}",
+      "noRoom": "Salle à confirmer",
+      "types": {
+        "CM": "CM",
+        "TD": "TD",
+        "TP": "TP"
+      },
+      "actionError": "La demande n'a pas pu aboutir. Veuillez réessayer."
+    },
+    "sessions": {
+      "title": "Mes séances",
+      "month": "Mois",
+      "loadError": "Nous n'avons pas pu charger vos séances. Veuillez réessayer.",
+      "empty": "Aucune séance d'enseignement ce mois-ci.",
+      "hours": "{hours} h déclarées",
+      "previous": "Page précédente",
+      "next": "Page suivante",
+      "page": "Page {page} sur {total}",
+      "status": {
+        "PENDING": "En attente",
+        "APPROVED": "Approuvée",
+        "ADJUSTED": "Ajustée",
+        "REJECTED": "Rejetée"
+      },
+      "flags": {
+        "LATE": "En retard",
+        "EARLY_LEAVE": "Départ anticipé",
+        "NO_SIGN_OUT": "Départ non signé",
+        "HOD_ADDED": "Ajoutée par le chef de département",
+        "UNSCHEDULED": "Non planifiée"
+      },
+      "types": {
+        "CM": "CM",
+        "TD": "TD",
+        "TP": "TP"
+      }
+    },
+    "timetable": {
+      "title": "Mon emploi du temps",
+      "intro": "Votre emploi du temps d'enseignement hebdomadaire pour le semestre en cours.",
+      "loadError": "Nous n'avons pas pu charger votre emploi du temps. Veuillez réessayer.",
+      "empty": "Aucun cours n'est planifié pour ce semestre."
+    },
+    "contracts": {
+      "title": "Mes contrats",
+      "intro": "Vos contrats d'enseignement, en lecture seule ; contactez le chef de département pour toute modification.",
+      "loadError": "Nous n'avons pas pu charger vos contrats. Veuillez réessayer.",
+      "empty": "Vous n'avez pas encore de contrat.",
+      "contractNumber": "Contrat {number}",
+      "signedOn": "Signé le {date}",
+      "notSigned": "Pas encore signé",
+      "status": {
+        "DRAFT": "Brouillon",
+        "ACTIVE": "Actif",
+        "CLOSED": "Clôturé",
+        "VOIDED": "Annulé"
+      },
+      "basis": {
+        "PER_HOUR": "Payé à l'heure",
+        "PER_COURSE": "Payé par cours"
+      },
+      "payment": {
+        "ON_COMPLETION": "Payé à l'achèvement",
+        "MONTHLY_INSTALMENTS": "Mensualités"
+      },
+      "rateCm": "CM : {amount} par heure",
+      "rateTd": "TD : {amount} par heure",
+      "rateTp": "TP : {amount} par heure",
+      "lines": "Sections",
+      "noLines": "Aucune section sur ce contrat.",
+      "plannedHours": "{hours} heures prévues",
+      "courseAmount": "Montant du cours : {amount}",
+      "completed": "Terminé"
+    }
   }
 }
