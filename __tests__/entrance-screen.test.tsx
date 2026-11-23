@@ -172,6 +172,58 @@ describe("EntranceCodeScreen", () => {
     expect(window.localStorage.getItem(ENTRANCE_TOKEN_KEY)).toBe("dev-token");
   });
 
+  it("does not unpair on a single click or a short press", async () => {
+    window.localStorage.setItem(ENTRANCE_TOKEN_KEY, "dev-token");
+    jest.mocked(fetchEntranceCode).mockResolvedValue(code());
+    render(<EntranceCodeScreen locale="en" />);
+    expect(await screen.findByText("123 456")).toBeInTheDocument();
+    const unpair = screen.getByRole("button", { name: "Unpair this screen" });
+    fireEvent.click(unpair);
+    fireEvent.pointerDown(unpair);
+    await act(async () => { jest.advanceTimersByTime(2_000); });
+    fireEvent.pointerUp(unpair);
+    await act(async () => { jest.advanceTimersByTime(5_000); });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(window.localStorage.getItem(ENTRANCE_TOKEN_KEY)).toBe("dev-token");
+    expect(screen.queryByLabelText("Pairing code")).not.toBeInTheDocument();
+  });
+
+  it("unpairs only after a 3 second press-and-hold and a confirmation", async () => {
+    window.localStorage.setItem(ENTRANCE_TOKEN_KEY, "dev-token");
+    jest.mocked(fetchEntranceCode).mockResolvedValue(code());
+    render(<EntranceCodeScreen locale="en" />);
+    expect(await screen.findByText("123 456")).toBeInTheDocument();
+    const unpair = screen.getByRole("button", { name: "Unpair this screen" });
+    expect(unpair).toHaveAccessibleDescription("Press and hold for 3 seconds to unpair this screen.");
+
+    fireEvent.pointerDown(unpair);
+    await act(async () => { jest.advanceTimersByTime(3_000); });
+    fireEvent.pointerUp(unpair);
+    const dialog = screen.getByRole("alertdialog", { name: "Unpair this screen?" });
+    expect(dialog).toBeInTheDocument();
+    expect(window.localStorage.getItem(ENTRANCE_TOKEN_KEY)).toBe("dev-token");
+
+    // Cancelling keeps the pairing.
+    fireEvent.click(screen.getByRole("button", { name: "Keep paired" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(window.localStorage.getItem(ENTRANCE_TOKEN_KEY)).toBe("dev-token");
+
+    fireEvent.pointerDown(unpair);
+    await act(async () => { jest.advanceTimersByTime(3_000); });
+    fireEvent.click(screen.getByRole("button", { name: "Unpair" }));
+    expect(window.localStorage.getItem(ENTRANCE_TOKEN_KEY)).toBeNull();
+    expect(screen.getByLabelText("Pairing code")).toBeInTheDocument();
+  });
+
+  it("shows the clock in Douala time", async () => {
+    jest.setSystemTime(new Date("2026-11-23T07:05:09Z"));
+    window.localStorage.setItem(ENTRANCE_TOKEN_KEY, "dev-token");
+    jest.mocked(fetchEntranceCode).mockResolvedValue(code());
+    render(<EntranceCodeScreen locale="en" />);
+    expect(await screen.findByText("123 456")).toBeInTheDocument();
+    expect(screen.getByText(/^08:05:\d\d$/)).toBeInTheDocument();
+  });
+
   it("masks the pairing code input until Show code is ticked", async () => {
     render(<EntranceCodeScreen locale="en" />);
     const input = await screen.findByLabelText("Pairing code");

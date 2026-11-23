@@ -107,6 +107,9 @@ export interface ContractDetail extends Contract {
   lines: ContractLine[];
 }
 
+/** A contract as its own lecturer sees it (GET /hr/me/contracts): internal `notes` are never sent. */
+export type LecturerContractDetail = Omit<ContractDetail, "notes">;
+
 /** PUT semantics: the whole contract is sent on every update. */
 export interface ContractInput {
   lecturer_id: string;
@@ -213,5 +216,5 @@ export function voidContract(id: string, reason: string, token: string, locale: 
 
 /** The signed-in lecturer's own contracts with their lines (read-only). */
 export function listMyContracts(token: string, locale: Locale) {
-  return apiRequest<ContractDetail[]>("/hr/me/contracts", options(token, locale));
+  return apiRequest<LecturerContractDetail[]>("/hr/me/contracts", options(token, locale));
 }

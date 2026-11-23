@@ -16,6 +16,9 @@ const POLL_MS = 15_000;
 const REQUEST_TIMEOUT_MS = 10_000;
 /** Smallest delay before the window-end refetch, so a zero/tiny `expires_in` cannot spin. */
 const MIN_WINDOW_REFETCH_MS = 2_000;
+/** Unpairing needs a deliberate press-and-hold of this long, then a confirmation. */
+const UNPAIR_HOLD_MS = 3_000;
+const CAMPUS_TIME_ZONE = "Africa/Douala";
 const RING_RADIUS = 54;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
@@ -38,8 +41,11 @@ export function EntranceCodeScreen({ locale }: { locale: Locale }) {
   const [failure, setFailure] = useState<Failure | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [qr, setQr] = useState<{ code: string; url: string } | null>(null);
+  const [confirmUnpair, setConfirmUnpair] = useState(false);
   const inFlight = useRef(false);
   const refresh = useRef<() => void>(() => undefined);
+  const holdTimer = useRef<number | null>(null);
+  const keepPairedRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     // Reading browser storage after mount keeps server and first client render identical.
@@ -133,9 +139,23 @@ export function EntranceCodeScreen({ locale }: { locale: Locale }) {
     setDraft(""); setShowDraft(false); setDraftError(false); setRevoked(false); setLive(null); setFailure(null); setToken(value);
   }, [draft]);
 
+  const cancelHold = useCallback(() => {
+    if (holdTimer.current !== null) window.clearTimeout(holdTimer.current);
+    holdTimer.current = null;
+  }, []);
+
+  function startHold() {
+    if (holdTimer.current !== null || confirmUnpair) return;
+    holdTimer.current = window.setTimeout(() => { holdTimer.current = null; setConfirmUnpair(true); }, UNPAIR_HOLD_MS);
+  }
+
+  useEffect(() => cancelHold, [cancelHold]);
+  useEffect(() => { if (confirmUnpair) keepPairedRef.current?.focus(); }, [confirmUnpair]);
+
   function unpair() {
+    cancelHold();
     window.localStorage.removeItem(ENTRANCE_TOKEN_KEY);
-    setLive(null); setFailure(null); setToken(null); setRevoked(false);
+    setConfirmUnpair(false); setLive(null); setFailure(null); setToken(null); setRevoked(false);
   }
 
   const shell = "fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-auto bg-[#071a4d] px-6 py-8 text-white";
@@ -160,7 +180,7 @@ export function EntranceCodeScreen({ locale }: { locale: Locale }) {
   const valid = !!live && remainingMs > 0;
   const seconds = Math.max(0, Math.ceil(remainingMs / 1000));
   const progress = live && valid ? Math.min(1, remainingMs / (live.windowSeconds * 1000)) : 0;
-  const clock = new Date(now).toLocaleTimeString(locale === "fr" ? "fr-FR" : "en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const clock = new Date(now).toLocaleTimeString(locale === "fr" ? "fr-FR" : "en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: CAMPUS_TIME_ZONE });
 
   return <div className={shell}>
     <section aria-labelledby="entrance-title" className="flex flex-col items-center">
@@ -194,6 +214,26 @@ export function EntranceCodeScreen({ locale }: { locale: Locale }) {
       </div>
     </section>
     {valid && failure?.message && <p role="status" className="mt-6 text-sm text-amber-200">{failure.message}</p>}
-    <button type="button" onClick={unpair} className="mt-10 text-xs text-blue-200/70 underline underline-offset-2 hover:text-white">{t("unpair")}</button>
+    {/* A passing tap must not unpair the screen: press and hold for 3 s, then confirm. */}
+    <button
+      type="button"
+      aria-describedby="entrance-unpair-hint"
+      onPointerDown={startHold} onPointerUp={cancelHold} onPointerLeave={cancelHold} onPointerCancel={cancelHold} onBlur={cancelHold}
+      onContextMenu={(event) => event.preventDefault()}
+      onKeyDown={(event) => { if ((event.key === "Enter" || event.key === " ") && !event.repeat) { event.preventDefault(); startHold(); } }}
+      onKeyUp={(event) => { if (event.key === "Enter" || event.key === " ") cancelHold(); }}
+      className="mt-10 select-none text-[11px] text-blue-200/40 underline underline-offset-2 hover:text-blue-100/70"
+    >{t("unpair")}</button>
+    <span id="entrance-unpair-hint" className="sr-only">{t("unpairHint")}</span>
+    {confirmUnpair && <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 px-6">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="entrance-unpair-title" aria-describedby="entrance-unpair-body" className="w-full max-w-sm rounded-2xl bg-white p-6 text-gray-900 shadow-2xl">
+        <h2 id="entrance-unpair-title" className="font-display text-xl font-semibold">{t("unpairConfirmTitle")}</h2>
+        <p id="entrance-unpair-body" className="mt-2 text-sm text-gray-600">{t("unpairConfirmBody")}</p>
+        <div className="mt-5 flex justify-end gap-3">
+          <Button ref={keepPairedRef} type="button" variant="outline" onClick={() => setConfirmUnpair(false)}>{t("unpairCancel")}</Button>
+          <Button type="button" onClick={unpair}>{t("unpairConfirm")}</Button>
+        </div>
+      </div>
+    </div>}
   </div>;
 }

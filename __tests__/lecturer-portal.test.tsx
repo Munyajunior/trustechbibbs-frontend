@@ -6,7 +6,7 @@ import { LecturerHome } from "@/components/features/lecturer-home";
 import { LecturerSessions } from "@/components/features/lecturer-sessions";
 import { getToday, listMySessions, signIn, signOut, type TodayView } from "@/lib/api/attendance";
 import { ApiError } from "@/lib/api/client";
-import { listMyContracts, type ContractDetail } from "@/lib/api/hr";
+import { listMyContracts, type LecturerContractDetail } from "@/lib/api/hr";
 import { hasLecturerPortalRole, homePathForRoles } from "@/lib/staff-roles";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -112,6 +112,21 @@ describe("lecturer home", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Too many wrong codes. Try again in 15 minutes.");
   });
 
+  it.each([
+    ["ALREADY_SIGNED_IN", "You are already signed in on this campus.", false, "Sign out"],
+    ["NOT_SIGNED_IN", "You are not signed in today.", true, "Sign in"],
+  ])("reloads the day after a 409 %s so the button flips", async (errorCode, message, signedIn, flipped) => {
+    jest.mocked(getToday).mockResolvedValueOnce(today({ signed_in: signedIn })).mockResolvedValue(today({ signed_in: !signedIn }));
+    const action = signedIn ? signOut : signIn;
+    jest.mocked(action).mockRejectedValue(apiError(errorCode, 409, message));
+    render(<LecturerHome locale="en" />);
+    await userEvent.type(await screen.findByLabelText("Code shown at the campus entrance"), "123456");
+    await userEvent.click(screen.getByRole("button", { name: signedIn ? "Sign out" : "Sign in" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(await screen.findByRole("button", { name: flipped })).toBeInTheDocument();
+    expect(getToday).toHaveBeenCalledTimes(2);
+  });
+
   it("shows a load error with Retry instead of an empty day", async () => {
     jest.mocked(getToday).mockRejectedValueOnce(new Error("boom")).mockResolvedValue(today());
     render(<LecturerHome locale="en" />);
@@ -154,9 +169,9 @@ describe("lecturer sessions month picker", () => {
 
 describe("lecturer contracts", () => {
   it("renders contracts read-only with lines and rates", async () => {
-    const contract: ContractDetail = {
+    const contract: LecturerContractDetail = {
       id: "k", lecturer_id: "l", term_id: "t", contract_number: "C-2026-01", pay_basis: "PER_HOUR", rate_cm: 5000, rate_td: 4000, rate_tp: 3000,
-      per_course_payment: null, status: "ACTIVE", void_reason: null, signed_on: "2026-09-01", notes: null, created_at: "2026-09-01T00:00:00Z",
+      per_course_payment: null, status: "ACTIVE", void_reason: null, signed_on: "2026-09-01", created_at: "2026-09-01T00:00:00Z",
       lines: [{ id: "ln", section_id: "s", section_code: "A", course_id: "c", course_code: "INF201", course_name_en: "Algorithms", course_name_fr: null, planned_hours: "30.00", course_amount: null, completed_at: null }],
     };
     jest.mocked(listMyContracts).mockResolvedValue([contract]);

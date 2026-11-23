@@ -1345,7 +1345,7 @@
     "priority": "À traiter", "actionCentre": "Vos priorités", "actionCentreHint": "Ouvrez une file pour traiter les éléments en attente de votre équipe.", "knownPending": "{count} éléments à examiner", "allCaughtUp": "Toutes les files suivies sont vides.", "admissionsQueue": "File des admissions", "yourWorkspace": "Votre espace", "awaitingReview": "Soumise", "loading": "Chargement des données…", "unavailable": "La file est momentanément indisponible.", "queueClear": "Aucune candidature en attente d’examen.", "openQueue": "Ouvrir la file des admissions", "workspaceHint": "Utilisez les accès rapides pour gérer les domaines autorisés par votre rôle.", "startWorking": "Commencer"
   },
   "staffPassword": {
-    "eyebrow": "Protection du compte", "title": "Définissez votre propre mot de passe", "intro": "Votre compte a été créé par un administrateur. Remplacez le mot de passe initial avant d’accéder à l’espace du personnel.", "current": "Mot de passe initial", "new": "Nouveau mot de passe", "confirm": "Confirmer le nouveau mot de passe", "requirements": "Au moins 12 caractères, avec majuscules et minuscules, un chiffre et un symbole.", "mismatch": "Les nouveaux mots de passe ne correspondent pas.", "saveError": "Le mot de passe n’a pas pu être modifié. Veuillez réessayer.", "saving": "Enregistrement sécurisé…", "submit": "Changer le mot de passe et continuer", "privacy": "Votre nouveau mot de passe n’est jamais montré à l’administrateur. Gardez-le confidentiel."
+    "eyebrow": "Protection du compte", "title": "Définissez votre propre mot de passe", "intro": "Votre compte a été créé par un administrateur. Remplacez le mot de passe initial avant de continuer.", "current": "Mot de passe initial", "new": "Nouveau mot de passe", "confirm": "Confirmer le nouveau mot de passe", "requirements": "Au moins 12 caractères, avec majuscules et minuscules, un chiffre et un symbole.", "mismatch": "Les nouveaux mots de passe ne correspondent pas.", "saveError": "Le mot de passe n’a pas pu être modifié. Veuillez réessayer.", "saving": "Enregistrement sécurisé…", "submit": "Changer le mot de passe et continuer", "privacy": "Votre nouveau mot de passe n’est jamais montré à l’administrateur. Gardez-le confidentiel."
   },
   "staffUsers": {
     "meta": { "title": "Comptes du personnel", "description": "Gérer les accès et comptes du personnel Trustech." },
@@ -1783,7 +1783,12 @@
     "updating": "Mise à jour…",
     "showCode": "Afficher le code",
     "loading": "Chargement du code d’entrée…",
-    "unpair": "Dissocier cet écran"
+    "unpair": "Dissocier cet écran",
+    "unpairHint": "Maintenez appuyé pendant 3 secondes pour dissocier cet écran.",
+    "unpairConfirmTitle": "Dissocier cet écran ?",
+    "unpairConfirmBody": "Cet écran n’affichera plus de codes jusqu’à la saisie d’un nouveau code d’association.",
+    "unpairConfirm": "Dissocier",
+    "unpairCancel": "Garder associé"
   },
   "attendanceDevices": {
     "meta": {

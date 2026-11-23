@@ -14,6 +14,7 @@ import { useAuthStore } from "@/stores/auth-store";
 
 const CODE_PATTERN = /^\d{6}$/;
 const CAMPUS_TIME_ZONE = "Africa/Douala";
+const STALE_STATE_CODES = new Set(["ALREADY_SIGNED_IN", "NOT_SIGNED_IN"]);
 
 const clock = (iso: string, locale: Locale) =>
   new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: CAMPUS_TIME_ZONE }).format(new Date(iso));
@@ -66,7 +67,12 @@ export function LecturerHome({ locale }: { locale: Locale }) {
       setCode("");
       try { setToday(await getToday(token, locale)); setLoadError(null); } catch { setToday((current) => (current ? { ...current, signed_in: !signedIn } : current)); }
     } catch (caught) {
-      if (!handlePasswordChangeRequired(caught)) setActionError(caught instanceof ApiError ? caught.localizedMessage(locale) : tRef.current("home.actionError"));
+      if (handlePasswordChangeRequired(caught)) return;
+      setActionError(caught instanceof ApiError ? caught.localizedMessage(locale) : tRef.current("home.actionError"));
+      // The day changed elsewhere (another tab or device): reload it so the button matches the server.
+      if (caught instanceof ApiError && caught.status === 409 && STALE_STATE_CODES.has(caught.code)) {
+        try { setToday(await getToday(token, locale)); } catch { /* keep the current view; the error is already shown */ }
+      }
     } finally {
       setBusy(false);
     }

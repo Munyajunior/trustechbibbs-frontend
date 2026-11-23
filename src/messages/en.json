@@ -1345,7 +1345,7 @@
     "priority": "Needs attention", "actionCentre": "Your action centre", "actionCentreHint": "Open a queue to work through the items waiting for your team.", "knownPending": "{count} items to review", "allCaughtUp": "All tracked queues are clear.", "admissionsQueue": "Admissions queue", "yourWorkspace": "Your workspace", "awaitingReview": "Submitted", "loading": "Loading live data…", "unavailable": "The queue is temporarily unavailable.", "queueClear": "No applications are awaiting review.", "openQueue": "Open admissions queue", "workspaceHint": "Use the shortcuts to manage the areas available to your role.", "startWorking": "Start working"
   },
   "staffPassword": {
-    "eyebrow": "Account protection", "title": "Set your own password", "intro": "Your account was provisioned by an administrator. Replace the initial password before accessing the staff workspace.", "current": "Initial password", "new": "New password", "confirm": "Confirm new password", "requirements": "At least 12 characters, with uppercase and lowercase letters, a number, and a symbol.", "mismatch": "The new passwords do not match.", "saveError": "Your password could not be changed. Please try again.", "saving": "Saving securely…", "submit": "Change password and continue", "privacy": "The new password is never shown to your administrator. Keep it private."
+    "eyebrow": "Account protection", "title": "Set your own password", "intro": "Your account was provisioned by an administrator. Replace the initial password before continuing.", "current": "Initial password", "new": "New password", "confirm": "Confirm new password", "requirements": "At least 12 characters, with uppercase and lowercase letters, a number, and a symbol.", "mismatch": "The new passwords do not match.", "saveError": "Your password could not be changed. Please try again.", "saving": "Saving securely…", "submit": "Change password and continue", "privacy": "The new password is never shown to your administrator. Keep it private."
   },
   "staffUsers": {
     "meta": { "title": "Staff accounts", "description": "Manage Trustech staff access and account status." },
@@ -1783,7 +1783,12 @@
     "updating": "Updating…",
     "showCode": "Show code",
     "loading": "Loading the entrance code…",
-    "unpair": "Unpair this screen"
+    "unpair": "Unpair this screen",
+    "unpairHint": "Press and hold for 3 seconds to unpair this screen.",
+    "unpairConfirmTitle": "Unpair this screen?",
+    "unpairConfirmBody": "This screen will stop showing codes until a new pairing code is entered.",
+    "unpairConfirm": "Unpair",
+    "unpairCancel": "Keep paired"
   },
   "attendanceDevices": {
     "meta": {

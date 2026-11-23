@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
-import { listMyContracts, type ContractDetail } from "@/lib/api/hr";
+import { listMyContracts, type LecturerContractDetail } from "@/lib/api/hr";
 import type { Locale } from "@/lib/api/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { handlePasswordChangeRequired } from "@/lib/password-change";
@@ -14,7 +14,7 @@ import { useAuthStore } from "@/stores/auth-store";
 export function LecturerContracts({ locale }: { locale: Locale }) {
   const t = useTranslations("lecturer");
   const token = useAuthStore((state) => state.accessToken);
-  const [contracts, setContracts] = useState<ContractDetail[] | null>(null);
+  const [contracts, setContracts] = useState<LecturerContractDetail[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const tRef = useRef(t);
