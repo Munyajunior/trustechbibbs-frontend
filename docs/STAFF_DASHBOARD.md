@@ -63,5 +63,24 @@ accountants and finance directors (separation of duties). The
 accountant, finance director and discipline master roles are now admitted to
 `/staff`. The scheduling page gained classroom, non-teaching-day and timetable
 readiness panels, and the meeting form requires a classroom and a CM/TD/TP
-type. Students see **My timetable** on their course page. Lecturer sign-in and
-payroll are not built yet; see the backend `docs/HR_LECTURERS.md`.
+type. Students see **My timetable** on their course page. Payroll is not built yet; see the backend `docs/HR_LECTURERS.md`.
+
+## Entrance screens and the lecturer portal
+
+**Entrance devices** (`/staff/attendance/devices`, discipline master, admin and super
+admin, EN and FR): pair a screen to a campus, see whether it is alive (offline after
+a few minutes without a code request) and revoke it. The device token is shown once
+after pairing; copy it then, it cannot be read again.
+
+**Entrance screen** (`/[locale]/entrance`, no staff login): paste the token once on
+the entrance computer. It is kept in that browser's `localStorage` (a paired screen can
+only read codes and can be revoked). The page shows the six-digit code, a countdown and
+a QR code to `/[locale]/lecturer?code=<code>`, polls every 15 seconds and shows a
+localized error with Retry if loading fails or the screen was revoked. After rotating
+the backend `SECRET_KEY`, re-pair every screen.
+
+**Lecturer portal** (`/[locale]/lecturer`: home, sessions, timetable, contracts): home
+shows today's presence and lectures and signs in or out with the code (a QR link code is stripped from the
+URL and submitted once, after the day loads). A lecturer-only account lands here after login; a new lecturer must change the
+initial password before anything else loads. Backend behaviour: `docs/ATTENDANCE.md` in the
+backend repository.
