@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api/client";
 import { listMyContracts, type ContractDetail } from "@/lib/api/hr";
 import type { Locale } from "@/lib/api/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { handlePasswordChangeRequired } from "@/lib/password-change";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function LecturerContracts({ locale }: { locale: Locale }) {
@@ -24,7 +25,7 @@ export function LecturerContracts({ locale }: { locale: Locale }) {
     let active = true;
     listMyContracts(token, locale)
       .then((result) => { if (active) { setContracts(result); setError(null); } })
-      .catch((caught) => { if (active) setError(caught instanceof ApiError ? caught.localizedMessage(locale) : tRef.current("contracts.loadError")); });
+      .catch((caught) => { if (active && !handlePasswordChangeRequired(caught)) setError(caught instanceof ApiError ? caught.localizedMessage(locale) : tRef.current("contracts.loadError")); });
     return () => { active = false; };
   }, [token, locale, attempt]);
 

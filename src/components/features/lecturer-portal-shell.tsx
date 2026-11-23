@@ -1,10 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
+import { StaffPasswordChange } from "@/components/features/staff-password-change";
 import { Container } from "@/components/shared/container";
 import { Link, usePathname } from "@/i18n/navigation";
+import type { Locale } from "@/lib/api/types";
 import { hasLecturerPortalRole, hasStaffWorkspaceRole } from "@/lib/staff-roles";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
@@ -19,9 +21,11 @@ const TABS = [
 /** Guards the lecturer portal (role `lecturer`) and provides its tab navigation. */
 export function LecturerPortalShell({ children }: { children: ReactNode }) {
   const t = useTranslations("lecturer");
+  const locale = useLocale() as Locale;
   const pathname = usePathname();
   const token = useAuthStore((state) => state.accessToken);
   const roles = useAuthStore((state) => state.user?.roles) ?? [];
+  const mustChangePassword = useAuthStore((state) => state.user?.must_change_password) ?? false;
 
   if (!token || !hasLecturerPortalRole(roles)) return (
     <Container className="py-12 sm:py-16">
@@ -32,6 +36,9 @@ export function LecturerPortalShell({ children }: { children: ReactNode }) {
       </section>
     </Container>
   );
+
+  // New lecturers must set their own password first; the API refuses everything else until they do.
+  if (mustChangePassword) return <StaffPasswordChange locale={locale} />;
 
   return (
     <Container className="py-6 sm:py-10">

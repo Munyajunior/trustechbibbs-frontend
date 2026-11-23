@@ -9,6 +9,7 @@ import { useRouter } from "@/i18n/navigation";
 import { getToday, signIn, signOut, type LecturerMeeting, type Presence, type TodayView } from "@/lib/api/attendance";
 import { ApiError } from "@/lib/api/client";
 import type { Locale } from "@/lib/api/types";
+import { handlePasswordChangeRequired } from "@/lib/password-change";
 import { useAuthStore } from "@/stores/auth-store";
 
 const CODE_PATTERN = /^\d{6}$/;
@@ -28,16 +29,18 @@ export function LecturerHome({ locale }: { locale: Locale }) {
   const [code, setCode] = useState(() => (searchParams.get("code") ?? "").replace(/\D/g, "").slice(0, 6));
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
   // The deep-link code is consumed exactly once: stripped from the URL at once, submitted after the day loads.
   const [linkCode] = useState(() => searchParams.get("code"));
+  const [actionError, setActionError] = useState<string | null>(() => (linkCode !== null && !CODE_PATTERN.test(linkCode) ? t("home.codeInvalid") : null));
+  const stripped = useRef(false);
   const consumed = useRef(false);
   // `t` may change identity between renders; effects read it through a ref so they do not refire.
   const tRef = useRef(t);
   useEffect(() => { tRef.current = t; });
 
   useEffect(() => {
-    if (linkCode === null) return;
+    if (linkCode === null || stripped.current) return;
+    stripped.current = true;
     router.replace("/lecturer");
   }, [linkCode, router]);
 
@@ -46,7 +49,7 @@ export function LecturerHome({ locale }: { locale: Locale }) {
     let active = true;
     getToday(token, locale)
       .then((result) => { if (active) { setToday(result); setLoadError(null); } })
-      .catch((caught) => { if (active) setLoadError(caught instanceof ApiError ? caught.localizedMessage(locale) : tRef.current("home.loadError")); });
+      .catch((caught) => { if (active && !handlePasswordChangeRequired(caught)) setLoadError(caught instanceof ApiError ? caught.localizedMessage(locale) : tRef.current("home.loadError")); });
     return () => { active = false; };
   }, [token, locale, attempt]);
 
@@ -63,7 +66,7 @@ export function LecturerHome({ locale }: { locale: Locale }) {
       setCode("");
       try { setToday(await getToday(token, locale)); setLoadError(null); } catch { setToday((current) => (current ? { ...current, signed_in: !signedIn } : current)); }
     } catch (caught) {
-      setActionError(caught instanceof ApiError ? caught.localizedMessage(locale) : tRef.current("home.actionError"));
+      if (!handlePasswordChangeRequired(caught)) setActionError(caught instanceof ApiError ? caught.localizedMessage(locale) : tRef.current("home.actionError"));
     } finally {
       setBusy(false);
     }

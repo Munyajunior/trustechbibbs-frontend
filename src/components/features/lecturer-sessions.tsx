@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { listMySessions, type TeachingSession, type VerificationStatus } from "@/lib/api/attendance";
 import { ApiError } from "@/lib/api/client";
 import type { Locale, Paginated } from "@/lib/api/types";
+import { handlePasswordChangeRequired } from "@/lib/password-change";
 import { useAuthStore } from "@/stores/auth-store";
 
 const BADGE: Record<VerificationStatus, string> = {
@@ -16,10 +17,10 @@ const BADGE: Record<VerificationStatus, string> = {
   REJECTED: "bg-red-100 text-red-800",
 };
 
-const currentMonth = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-};
+/** The current `YYYY-MM` in campus (Douala) time, not the device zone. */
+const currentMonth = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Douala", year: "numeric", month: "2-digit" }).format(new Date()).slice(0, 7);
+const FLAGS = ["LATE", "EARLY_LEAVE", "NO_SIGN_OUT", "HOD_ADDED", "UNSCHEDULED"];
+const MONTH_PATTERN = /^\d{4}-\d{2}$/;
 
 /** First and last calendar day of a `YYYY-MM` month, as ISO dates. */
 function monthRange(month: string) {
@@ -31,7 +32,9 @@ function monthRange(month: string) {
 export function LecturerSessions({ locale }: { locale: Locale }) {
   const t = useTranslations("lecturer");
   const token = useAuthStore((state) => state.accessToken);
-  const [month, setMonth] = useState(currentMonth);
+  const [chosenMonth, setMonth] = useState(currentMonth);
+  // An empty or invalid picker value (cleared field) falls back to the current month.
+  const month = MONTH_PATTERN.test(chosenMonth) ? chosenMonth : currentMonth();
   const [page, setPage] = useState(1);
   // The outcome is stored with the request it answers, so a stale or in-flight request reads as "loading".
   const [outcome, setOutcome] = useState<{ key: string; data?: Paginated<TeachingSession>; error?: string } | null>(null);
@@ -44,11 +47,11 @@ export function LecturerSessions({ locale }: { locale: Locale }) {
   const error = current?.error ?? null;
 
   useEffect(() => {
-    if (!token || !/^\d{4}-\d{2}$/.test(month)) return;
+    if (!token) return;
     let active = true;
     listMySessions({ ...monthRange(month), page, per_page: 50 }, token, locale)
       .then((data) => { if (active) setOutcome({ key, data }); })
-      .catch((caught) => { if (active) setOutcome({ key, error: caught instanceof ApiError ? caught.localizedMessage(locale) : tRef.current("sessions.loadError") }); });
+      .catch((caught) => { if (active && !handlePasswordChangeRequired(caught)) setOutcome({ key, error: caught instanceof ApiError ? caught.localizedMessage(locale) : tRef.current("sessions.loadError") }); });
     return () => { active = false; };
   }, [token, locale, month, page, key]);
 
@@ -60,7 +63,7 @@ export function LecturerSessions({ locale }: { locale: Locale }) {
       <div className="mt-4">
         <label htmlFor="lecturer-sessions-month" className="block text-sm font-medium text-gray-900">{t("sessions.month")}</label>
         <input
-          id="lecturer-sessions-month" type="month" value={month}
+          id="lecturer-sessions-month" type="month" value={chosenMonth}
           onChange={(event) => { setMonth(event.target.value); setPage(1); }}
           className="mt-1 rounded-lg border border-gray-300 px-3 py-2"
         />
@@ -108,5 +111,3 @@ export function LecturerSessions({ locale }: { locale: Locale }) {
     </section>
   );
 }
-
-const FLAGS = ["LATE", "EARLY_LEAVE", "NO_SIGN_OUT", "HOD_ADDED", "UNSCHEDULED"];

@@ -76,6 +76,15 @@ describe("lecturer home", () => {
     expect(signOut).not.toHaveBeenCalled();
   });
 
+  it("shows the invalid-code message for a ?code= that is not 6 digits and does not submit it", async () => {
+    query = "code=12ab";
+    jest.mocked(getToday).mockResolvedValue(today());
+    render(<LecturerHome locale="en" />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Enter the 6-digit code shown at the entrance.");
+    expect(signIn).not.toHaveBeenCalled();
+    expect(replace).toHaveBeenCalledTimes(1);
+  });
+
   it("shows Sign out when already signed in and sends the typed code to sign-out", async () => {
     jest.mocked(getToday).mockResolvedValue(today({ signed_in: true }));
     jest.mocked(signOut).mockResolvedValue({ ...presence, intervals: [{ signed_in_at: "2026-11-23T07:30:00Z", signed_out_at: "2026-11-23T15:00:00Z" }] });
@@ -129,6 +138,17 @@ describe("lecturer sessions", () => {
     expect(await screen.findByText("Adjusted")).toBeInTheDocument();
     expect(screen.getByText("2 h claimed")).toBeInTheDocument();
     expect(screen.getByText("Late")).toBeInTheDocument();
+  });
+});
+
+describe("lecturer sessions month picker", () => {
+  it("falls back to the current month when the field is cleared, never staying on Loading", async () => {
+    jest.mocked(listMySessions).mockResolvedValue({ items: [], pagination: { page: 1, per_page: 50, total: 0, total_pages: 0, has_next: false, has_previous: false } });
+    render(<LecturerSessions locale="en" />);
+    expect(await screen.findByText("No teaching sessions in this month.")).toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText("Month"));
+    expect(await screen.findByText("No teaching sessions in this month.")).toBeInTheDocument();
+    expect(screen.queryByText("Loading…")).not.toBeInTheDocument();
   });
 });
 

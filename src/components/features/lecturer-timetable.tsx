@@ -9,6 +9,7 @@ import { getMyTimetable } from "@/lib/api/attendance";
 import { ApiError } from "@/lib/api/client";
 import type { TimetableEntry } from "@/lib/api/course-registration";
 import type { Locale } from "@/lib/api/types";
+import { handlePasswordChangeRequired } from "@/lib/password-change";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function LecturerTimetable({ locale }: { locale: Locale }) {
@@ -25,7 +26,7 @@ export function LecturerTimetable({ locale }: { locale: Locale }) {
     let active = true;
     getMyTimetable(token, locale)
       .then((result) => { if (active) { setEntries(result); setError(null); } })
-      .catch((caught) => { if (active) setError(caught instanceof ApiError ? caught.localizedMessage(locale) : tRef.current("timetable.loadError")); });
+      .catch((caught) => { if (active && !handlePasswordChangeRequired(caught)) setError(caught instanceof ApiError ? caught.localizedMessage(locale) : tRef.current("timetable.loadError")); });
     return () => { active = false; };
   }, [token, locale, attempt]);
 
