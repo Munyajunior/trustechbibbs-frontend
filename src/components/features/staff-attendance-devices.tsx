@@ -43,6 +43,12 @@ export function StaffAttendanceDevices({ locale }: { locale: Locale }) {
   const [paired, setPaired] = useState<{ name: string; token: string } | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
+  // Keep the Offline badge honest while the page stays open.
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   useEffect(() => {
     if (!authorized || !token) return;
     let active = true;

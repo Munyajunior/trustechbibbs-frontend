@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { StaffAttendanceDevices } from "@/components/features/staff-attendance-devices";
@@ -120,5 +120,18 @@ describe("StaffAttendanceDevices", () => {
     expect(await screen.findByText("Server fault.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByLabelText("Campus")).toBeInTheDocument();
+  });
+});
+
+describe("StaffAttendanceDevices offline clock", () => {
+  afterEach(() => { jest.useRealTimers(); });
+
+  it("flips a quiet screen to Offline without a reload", async () => {
+    jest.useFakeTimers();
+    jest.mocked(listDevices).mockResolvedValue([device({ last_seen_at: minutesAgo(4) })]);
+    render(<StaffAttendanceDevices locale="en" />);
+    expect(await screen.findByText("Active")).toBeInTheDocument();
+    await act(async () => { jest.advanceTimersByTime(90_000); });
+    expect(screen.getByText("Offline")).toBeInTheDocument();
   });
 });

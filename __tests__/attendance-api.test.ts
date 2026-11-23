@@ -27,6 +27,13 @@ describe("attendance api", () => {
     expect(result.code).toBe("123456");
   });
 
+  it("forwards an abort signal to fetch", async () => {
+    fetchMock.mockReturnValue(ok({ code: "123456", expires_in: 20, window_seconds: 30, campus_name: "D", server_time: "t" }));
+    const controller = new AbortController();
+    await fetchEntranceCode("dev-token", "en", controller.signal);
+    expect(call().init.signal).toBe(controller.signal);
+  });
+
   it("pairs a device with a bearer token and the campus and name", async () => {
     fetchMock.mockReturnValue(ok({ device: { id: "d1" }, device_token: "secret" }));
     const paired = await pairDevice({ campus_id: "c1", name: "Main gate" }, "tok", "fr");

@@ -48,10 +48,11 @@ export function revokeDevice(id: string, token: string, locale: Locale) {
 }
 
 /** Public endpoint: authenticated by the device token alone (no Authorization header). */
-export function fetchEntranceCode(deviceToken: string, locale: Locale = "en") {
+export function fetchEntranceCode(deviceToken: string, locale: Locale = "en", signal?: AbortSignal) {
   return apiRequest<EntranceCode>("/attendance/entrance/code", {
     locale,
     cache: "no-store",
+    signal,
     headers: { "X-Device-Token": deviceToken },
   });
 }

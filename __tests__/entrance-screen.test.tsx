@@ -36,7 +36,7 @@ describe("EntranceCodeScreen", () => {
     render(<EntranceCodeScreen locale="en" />);
     expect(await screen.findByText("123 456")).toBeInTheDocument();
     expect(screen.getByText("Douala Campus")).toBeInTheDocument();
-    expect(fetchEntranceCode).toHaveBeenCalledWith("dev-token", "en");
+    expect(fetchEntranceCode).toHaveBeenCalledWith("dev-token", "en", expect.any(AbortSignal));
     const qr = await screen.findByRole("img", { name: /QR code/ });
     expect(qr).toHaveAttribute("src", "data:image/png;base64,QR");
     expect(qrMock().mock.calls[0][0]).toBe(`${window.location.origin}/en/lecturer?code=123456`);
@@ -49,7 +49,7 @@ describe("EntranceCodeScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use this pairing code" }));
     expect(window.localStorage.getItem(ENTRANCE_TOKEN_KEY)).toBe("paired-token");
     expect(await screen.findByText("123 456")).toBeInTheDocument();
-    expect(fetchEntranceCode).toHaveBeenCalledWith("paired-token", "en");
+    expect(fetchEntranceCode).toHaveBeenCalledWith("paired-token", "en", expect.any(AbortSignal));
   });
 
   it("clears the stored token on 401 and says the screen was revoked", async () => {
@@ -93,5 +93,90 @@ describe("EntranceCodeScreen", () => {
     await act(async () => { jest.advanceTimersByTime(15000); });
     await flush();
     expect(fetchEntranceCode).toHaveBeenCalledTimes(3);
+  });
+
+  it("aborts a hung request after 10 seconds and polls again", async () => {
+    window.localStorage.setItem(ENTRANCE_TOKEN_KEY, "dev-token");
+    jest.mocked(fetchEntranceCode)
+      .mockImplementationOnce((_token, _locale, signal) => new Promise((_resolve, reject) => {
+        signal?.addEventListener("abort", () => reject(new ApiUnreachableError(new Error("aborted"))));
+      }))
+      .mockResolvedValue(code());
+    render(<EntranceCodeScreen locale="en" />);
+    await flush();
+    const signal = jest.mocked(fetchEntranceCode).mock.calls[0][2] as AbortSignal;
+    expect(signal.aborted).toBe(false);
+    await act(async () => { jest.advanceTimersByTime(10_000); });
+    await flush();
+    expect(signal.aborted).toBe(true);
+    expect(screen.getByText("Reconnecting…")).toBeInTheDocument();
+    await act(async () => { jest.advanceTimersByTime(5_000); });
+    await flush();
+    expect(fetchEntranceCode).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText("123 456")).toBeInTheDocument();
+  });
+
+  it("does not show an expired code when a hidden tab returns, before any interval tick", async () => {
+    window.localStorage.setItem(ENTRANCE_TOKEN_KEY, "dev-token");
+    jest.mocked(fetchEntranceCode).mockResolvedValueOnce(code({ expires_in: 5 })).mockReturnValue(new Promise(() => undefined));
+    render(<EntranceCodeScreen locale="en" />);
+    expect(await screen.findByText("123 456")).toBeInTheDocument();
+    // The clock moves on while timers are frozen (a throttled background tab).
+    jest.setSystemTime(Date.now() + 60_000);
+    expect(screen.getByText("123 456")).toBeInTheDocument();
+    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+    expect(screen.queryByText("123 456")).not.toBeInTheDocument();
+    expect(fetchEntranceCode).toHaveBeenCalledTimes(2);
+  });
+
+  it("refreshes immediately when the browser comes back online", async () => {
+    window.localStorage.setItem(ENTRANCE_TOKEN_KEY, "dev-token");
+    jest.mocked(fetchEntranceCode).mockResolvedValue(code());
+    render(<EntranceCodeScreen locale="en" />);
+    expect(await screen.findByText("123 456")).toBeInTheDocument();
+    await act(async () => { window.dispatchEvent(new Event("online")); });
+    expect(fetchEntranceCode).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows a neutral Updating state at window end, and Reconnecting only after a failed fetch", async () => {
+    window.localStorage.setItem(ENTRANCE_TOKEN_KEY, "dev-token");
+    jest.mocked(fetchEntranceCode).mockResolvedValueOnce(code({ expires_in: 3 })).mockReturnValue(new Promise(() => undefined));
+    render(<EntranceCodeScreen locale="en" />);
+    expect(await screen.findByText("123 456")).toBeInTheDocument();
+    await act(async () => { jest.advanceTimersByTime(3_500); });
+    expect(screen.queryByText("123 456")).not.toBeInTheDocument();
+    expect(screen.getByText("Updating…")).toBeInTheDocument();
+    expect(screen.queryByText("Reconnecting…")).not.toBeInTheDocument();
+  });
+
+  it("does not refetch at window end sooner than the 2 second floor", async () => {
+    window.localStorage.setItem(ENTRANCE_TOKEN_KEY, "dev-token");
+    jest.mocked(fetchEntranceCode).mockResolvedValue(code({ expires_in: 0 }));
+    render(<EntranceCodeScreen locale="en" />);
+    await flush();
+    expect(fetchEntranceCode).toHaveBeenCalledTimes(1);
+    await act(async () => { jest.advanceTimersByTime(1_500); });
+    await flush();
+    expect(fetchEntranceCode).toHaveBeenCalledTimes(1);
+    await act(async () => { jest.advanceTimersByTime(700); });
+    await flush();
+    expect(fetchEntranceCode).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the server message for a non-401 refusal and keeps reconnecting", async () => {
+    window.localStorage.setItem(ENTRANCE_TOKEN_KEY, "dev-token");
+    jest.mocked(fetchEntranceCode).mockRejectedValue(new ApiError(429, { code: "RATE_LIMITED", message_en: "Too many requests.", message_fr: "Trop de requêtes.", details: [], reference_id: "r" }));
+    render(<EntranceCodeScreen locale="en" />);
+    expect(await screen.findByText("Too many requests.")).toBeInTheDocument();
+    expect(screen.getByText("Reconnecting…")).toBeInTheDocument();
+    expect(window.localStorage.getItem(ENTRANCE_TOKEN_KEY)).toBe("dev-token");
+  });
+
+  it("masks the pairing code input until Show code is ticked", async () => {
+    render(<EntranceCodeScreen locale="en" />);
+    const input = await screen.findByLabelText("Pairing code");
+    expect(input).toHaveAttribute("type", "password");
+    fireEvent.click(screen.getByLabelText("Show code"));
+    expect(input).toHaveAttribute("type", "text");
   });
 });
