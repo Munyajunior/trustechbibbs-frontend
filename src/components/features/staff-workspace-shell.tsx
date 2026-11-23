@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   BarChart3, BookOpen, CalendarDays, ClipboardList, FileCheck2, FileText, GraduationCap,
-  Banknote, Image, Images, Inbox, LayoutDashboard, Menu, Megaphone, Receipt, Search, ShieldCheck, UserCog, Users, X,
+  Banknote, Image, Images, Inbox, LayoutDashboard, Menu, Megaphone, MonitorSmartphone, Receipt, Search, ShieldCheck, UserCog, Users, X,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,6 +24,7 @@ const R: StaffRole[] = ["registrar", ...A];
 const E: StaffRole[] = ["editor", ...A];
 const C: StaffRole[] = ["registrar", "department_head", ...A];
 const P: StaffRole[] = ["editor", "registrar", ...A];
+const D: StaffRole[] = ["discipline_master", ...A];
 const L: StaffRole[] = ["accountant", "finance_director", "department_head", ...A];
 const groups: { key: string; items: NavItem[] }[] = [
   { key: "overview", items: [{ href: "/staff", key: "dashboard", icon: LayoutDashboard, roles: ["editor", "registrar", "department_head", "accountant", "finance_director", "discipline_master", ...A] }] },
@@ -34,6 +35,7 @@ const groups: { key: string; items: NavItem[] }[] = [
     { href: "/staff/courses", key: "courses", icon: BookOpen, roles: C },
     { href: "/staff/scheduling", key: "scheduling", icon: CalendarDays, roles: R },
     { href: "/staff/lecturers", key: "lecturers", icon: UserCog, roles: L },
+    { href: "/staff/attendance/devices", key: "attendanceDevices", icon: MonitorSmartphone, roles: D },
     { href: "/staff/grades", key: "grades", icon: BarChart3, roles: R },
     { href: "/staff/students", key: "students", icon: Users, roles: R },
     { href: "/staff/transcripts", key: "transcripts", icon: FileCheck2, roles: R },

@@ -1,0 +1,158 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
+import { toDataURL } from "qrcode";
+
+import { Button } from "@/components/ui/button";
+import { Input, Label } from "@/components/ui/input";
+import { ENTRANCE_TOKEN_KEY, fetchEntranceCode } from "@/lib/api/attendance";
+import { ApiError } from "@/lib/api/client";
+import type { Locale } from "@/lib/api/types";
+
+/** The backend allows 30 requests a minute per IP; one poll every 15 s leaves ample headroom. */
+const POLL_MS = 15_000;
+const RING_RADIUS = 54;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+interface LiveCode { code: string; campusName: string; windowSeconds: number; expiresAt: number }
+
+const grouped = (code: string) => (code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}` : code);
+
+/** Full-screen rotating entrance code. Authenticated by a paired device token only; no staff login. */
+export function EntranceCodeScreen({ locale }: { locale: Locale }) {
+  const t = useTranslations("entrance");
+  // undefined = not read from storage yet (avoids a pairing-form flash before hydration).
+  const [token, setToken] = useState<string | null | undefined>(undefined);
+  const [draft, setDraft] = useState("");
+  const [draftError, setDraftError] = useState(false);
+  const [revoked, setRevoked] = useState(false);
+  const [live, setLive] = useState<LiveCode | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [qr, setQr] = useState<{ code: string; url: string } | null>(null);
+  const inFlight = useRef(false);
+  const refresh = useRef<() => void>(() => undefined);
+
+  useEffect(() => {
+    // Reading browser storage after mount keeps server and first client render identical.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setToken(window.localStorage.getItem(ENTRANCE_TOKEN_KEY));
+  }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    const load = async () => {
+      if (inFlight.current) return;
+      inFlight.current = true;
+      try {
+        const data = await fetchEntranceCode(token, locale);
+        if (!active) return;
+        setLive({ code: data.code, campusName: data.campus_name, windowSeconds: data.window_seconds, expiresAt: Date.now() + data.expires_in * 1000 });
+        setRevoked(false);
+      } catch (caught) {
+        if (!active) return;
+        if (caught instanceof ApiError && caught.status === 401) {
+          window.localStorage.removeItem(ENTRANCE_TOKEN_KEY);
+          setLive(null); setToken(null); setRevoked(true);
+        }
+        // Any other failure: keep the current code until it expires; the next poll retries.
+      } finally {
+        inFlight.current = false;
+      }
+    };
+    refresh.current = () => void load();
+    void load();
+    const poll = window.setInterval(() => void load(), POLL_MS);
+    return () => { active = false; window.clearInterval(poll); refresh.current = () => undefined; };
+  }, [token, locale]);
+
+  // Tick for the clock and countdown ring.
+  useEffect(() => {
+    if (!token) return;
+    const tick = window.setInterval(() => setNow(Date.now()), 250);
+    return () => window.clearInterval(tick);
+  }, [token]);
+
+  // Fetch the next code as soon as this one's window ends.
+  const expiresAt = live?.expiresAt;
+  useEffect(() => {
+    if (expiresAt === undefined) return;
+    const timer = window.setTimeout(() => refresh.current(), Math.max(0, expiresAt - Date.now()) + 200);
+    return () => window.clearTimeout(timer);
+  }, [expiresAt]);
+
+  const code = live?.code;
+  useEffect(() => {
+    if (!code) return;
+    let active = true;
+    toDataURL(`${window.location.origin}/${locale}/lecturer?code=${code}`, { margin: 1, width: 320, errorCorrectionLevel: "M" })
+      .then((url) => { if (active) setQr({ code, url }); })
+      .catch(() => { if (active) setQr(null); });
+    return () => { active = false; };
+  }, [code, locale]);
+
+  const submitPairing = useCallback((event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = draft.trim();
+    if (!value) { setDraftError(true); return; }
+    window.localStorage.setItem(ENTRANCE_TOKEN_KEY, value);
+    setDraft(""); setDraftError(false); setRevoked(false); setLive(null); setToken(value);
+  }, [draft]);
+
+  function unpair() {
+    window.localStorage.removeItem(ENTRANCE_TOKEN_KEY);
+    setLive(null); setToken(null); setRevoked(false);
+  }
+
+  const shell = "fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-auto bg-[#071a4d] px-6 py-8 text-white";
+  if (token === undefined) return <div className={shell}><p role="status" className="text-blue-100">{t("loading")}</p></div>;
+
+  if (!token) {
+    return <div className={shell}>
+      <form onSubmit={submitPairing} className="w-full max-w-md rounded-3xl bg-white p-8 text-gray-900 shadow-2xl">
+        <h1 className="font-display text-2xl font-semibold">{t("pairTitle")}</h1>
+        <p className="mt-2 text-sm text-gray-600">{t("pairIntro")}</p>
+        {revoked && <p role="alert" className="mt-4 rounded-md bg-error-light p-3 text-sm text-error">{t("revoked")}</p>}
+        <div className="mt-5"><Label htmlFor="entrance-pairing-code">{t("pairLabel")}</Label><Input id="entrance-pairing-code" value={draft} onChange={(event) => setDraft(event.target.value)} autoComplete="off" spellCheck={false} invalid={draftError} aria-describedby={draftError ? "entrance-pairing-error" : undefined} /></div>
+        {draftError && <p id="entrance-pairing-error" role="alert" className="mt-2 text-sm text-error">{t("pairRequired")}</p>}
+        <Button type="submit" className="mt-5" fullWidth>{t("pairSubmit")}</Button>
+      </form>
+    </div>;
+  }
+
+  // Never render a code past its window: offline, the screen says so instead of showing a stale value.
+  const remainingMs = live ? live.expiresAt - now : 0;
+  const valid = !!live && remainingMs > 0;
+  const seconds = Math.max(0, Math.ceil(remainingMs / 1000));
+  const progress = live && valid ? Math.min(1, remainingMs / (live.windowSeconds * 1000)) : 0;
+  const clock = new Date(now).toLocaleTimeString(locale === "fr" ? "fr-FR" : "en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+  return <div className={shell}>
+    <header className="text-center">
+      <p className="font-display text-3xl font-semibold sm:text-4xl">{live?.campusName ?? ""}</p>
+      <p className="mt-2 text-xl tabular-nums text-blue-100" aria-label={t("clock")}>{clock}</p>
+    </header>
+    <main className="mt-8 flex flex-col items-center gap-8 lg:flex-row lg:gap-16">
+      {valid && live ? <>
+        <div className="flex flex-col items-center gap-6">
+          <p aria-label={t("codeAria", { code: live.code })} className="font-mono text-7xl font-bold tabular-nums tracking-widest sm:text-8xl lg:text-9xl">{grouped(live.code)}</p>
+          <div className="relative size-32" role="timer" aria-label={t("countdown", { seconds })}>
+            <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden="true">
+              <circle cx="60" cy="60" r={RING_RADIUS} fill="none" stroke="rgba(255,255,255,.2)" strokeWidth="8" />
+              <circle cx="60" cy="60" r={RING_RADIUS} fill="none" stroke="#fcd34d" strokeWidth="8" strokeLinecap="round" strokeDasharray={RING_LENGTH} strokeDashoffset={RING_LENGTH * (1 - progress)} />
+            </svg>
+            <span className="absolute inset-0 flex items-center justify-center text-3xl font-semibold tabular-nums" aria-hidden="true">{seconds}</span>
+          </div>
+        </div>
+        {qr && qr.code === live.code && <figure className="flex flex-col items-center gap-3">
+          {/* A data URL, so next/image optimisation does not apply. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={qr.url} alt={t("qrLabel")} width={280} height={280} className="size-56 rounded-2xl bg-white p-2 sm:size-72" />
+          <figcaption className="max-w-xs text-center text-sm text-blue-100">{t("qrHint")}</figcaption>
+        </figure>}
+      </> : <p role="status" className="text-4xl font-semibold text-amber-300">{live ? t("reconnecting") : t("loading")}</p>}
+    </main>
+    <button type="button" onClick={unpair} className="mt-10 text-xs text-blue-200/70 underline underline-offset-2 hover:text-white">{t("unpair")}</button>
+  </div>;
+}
