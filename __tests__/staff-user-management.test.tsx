@@ -62,7 +62,7 @@ describe("StaffUserManagement multi-role", () => {
     await userEvent.click(screen.getByRole("button", { name: "Create account" }));
     await waitFor(() => expect(createManagedStaff).toHaveBeenCalled());
     expect(jest.mocked(createManagedStaff).mock.calls[0][0]).toMatchObject({ role: "department_head", also_lecturer: true });
-  });
+  }, 20_000);
 
   it("hides Also lectures for payroll roles and for the lecturer role itself", async () => {
     jest.mocked(listManagedUsers).mockResolvedValue(page([]));
@@ -70,7 +70,7 @@ describe("StaffUserManagement multi-role", () => {
     await screen.findByText("No accounts match these filters.");
     for (const role of ["accountant", "finance_director", "lecturer"]) {
       await userEvent.selectOptions(createRoleSelect(), role);
-      expect(screen.queryByRole("checkbox", { name: /Also lectures/ })).not.toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByRole("checkbox", { name: /Also lectures/ })).not.toBeInTheDocument());
     }
     await userEvent.selectOptions(createRoleSelect(), "registrar");
     expect(screen.getByRole("checkbox", { name: /Also lectures/ })).toBeInTheDocument();

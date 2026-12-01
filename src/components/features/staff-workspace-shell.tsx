@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  BarChart3, BookOpen, CalendarDays, ClipboardList, FileCheck2, FileText, GraduationCap,
+  BarChart3, BookOpen, CalendarDays, ClipboardList, FileCheck2, FileText, GraduationCap, LibraryBig,
   Banknote, Image, Images, Inbox, LayoutDashboard, Menu, Megaphone, MonitorSmartphone, Receipt, Search, ShieldCheck, UserCog, Users, X,
   type LucideIcon,
 } from "lucide-react";
@@ -16,7 +16,7 @@ import { hasStaffWorkspaceRole } from "@/lib/staff-roles";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 
-type StaffRole = "editor" | "registrar" | "department_head" | "lecturer" | "discipline_master" | "accountant" | "finance_director" | "admin" | "super_admin";
+type StaffRole = "editor" | "registrar" | "department_head" | "lecturer" | "discipline_master" | "accountant" | "finance_director" | "librarian" | "admin" | "super_admin";
 type NavItem = { href: string; key: string; icon: LucideIcon; roles: StaffRole[] };
 
 const A: StaffRole[] = ["admin", "super_admin"];
@@ -26,13 +26,15 @@ const C: StaffRole[] = ["registrar", "department_head", ...A];
 const P: StaffRole[] = ["editor", "registrar", ...A];
 const D: StaffRole[] = ["discipline_master", ...A];
 const L: StaffRole[] = ["accountant", "finance_director", "department_head", ...A];
+const B: StaffRole[] = ["librarian", ...A];
 const groups: { key: string; items: NavItem[] }[] = [
-  { key: "overview", items: [{ href: "/staff", key: "dashboard", icon: LayoutDashboard, roles: ["editor", "registrar", "department_head", "accountant", "finance_director", "discipline_master", ...A] }] },
+  { key: "overview", items: [{ href: "/staff", key: "dashboard", icon: LayoutDashboard, roles: ["editor", "registrar", "department_head", "accountant", "finance_director", "discipline_master", "librarian", ...A] }] },
   { key: "operations", items: [
     { href: "/staff/admissions", key: "admissions", icon: ClipboardList, roles: R },
     { href: "/staff/enquiries", key: "enquiries", icon: Inbox, roles: R },
     { href: "/staff/programs", key: "programs", icon: GraduationCap, roles: P },
     { href: "/staff/courses", key: "courses", icon: BookOpen, roles: C },
+    { href: "/staff/library", key: "library", icon: LibraryBig, roles: B },
     { href: "/staff/scheduling", key: "scheduling", icon: CalendarDays, roles: R },
     { href: "/staff/lecturers", key: "lecturers", icon: UserCog, roles: L },
     { href: "/staff/attendance/devices", key: "attendanceDevices", icon: MonitorSmartphone, roles: D },

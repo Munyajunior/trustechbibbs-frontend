@@ -15,7 +15,7 @@ import type { Locale } from "@/lib/api/types";
 import { useAuthStore } from "@/stores/auth-store";
 
 const types: NotificationType[] = [
-  "application_status", "enrollment", "course_registration", "results", "transcript",
+  "application_status", "enrollment", "course_registration", "results", "transcript", "library",
 ];
 const channels = [
   { key: "email_enabled", icon: Mail },

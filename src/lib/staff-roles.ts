@@ -4,7 +4,7 @@
  */
 export const STAFF_WORKSPACE_ROLES: readonly string[] = [
   "editor", "registrar", "department_head", "accountant", "finance_director",
-  "discipline_master", "admin", "super_admin",
+  "discipline_master", "librarian", "admin", "super_admin",
 ];
 
 export const hasStaffWorkspaceRole = (roles: readonly string[]) =>

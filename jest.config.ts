@@ -11,7 +11,7 @@ const config: Config = {
     "^@/(.*)$": "<rootDir>/src/$1",
   },
   testPathIgnorePatterns: ["<rootDir>/.next/", "<rootDir>/.next-verify/", "<rootDir>/node_modules/"],
-  modulePathIgnorePatterns: ["<rootDir>/.next-verify/"],
+  modulePathIgnorePatterns: ["<rootDir>/[.]next"],
   collectCoverageFrom: [
     "src/**/*.{ts,tsx}",
     "!src/**/*.d.ts",

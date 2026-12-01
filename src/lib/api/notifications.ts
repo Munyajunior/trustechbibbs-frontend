@@ -13,7 +13,7 @@ export interface InAppNotification {
   created_at: string;
 }
 
-export type NotificationType = "application_status" | "enrollment" | "course_registration" | "results" | "transcript";
+export type NotificationType = "application_status" | "enrollment" | "course_registration" | "results" | "transcript" | "library";
 
 export interface NotificationPreference {
   notification_type: NotificationType;

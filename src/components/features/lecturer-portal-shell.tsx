@@ -15,6 +15,7 @@ const TABS = [
   { href: "/lecturer", key: "home" },
   { href: "/lecturer/sessions", key: "sessions" },
   { href: "/lecturer/timetable", key: "timetable" },
+  { href: "/lecturer/learning", key: "learning" },
   { href: "/lecturer/contracts", key: "contracts" },
 ] as const;
 
